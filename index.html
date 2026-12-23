@@ -68,6 +68,32 @@
       gap: 8px;
     }
 
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .nav-tabs button {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 5px 11px;
+      border-radius: 6px;
+    }
+
+    .nav-tabs button:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .nav-tabs button.active {
+      background: #fff;
+      color: var(--header);
+    }
+
     .pill {
       background: rgba(255, 255, 255, 0.14);
       padding: 4px 10px;
@@ -163,6 +189,19 @@
       main { grid-template-columns: 1fr; }
     }
 
+    .manage-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 820px) {
+      .manage-wrap { grid-template-columns: 1fr; }
+    }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -240,7 +279,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
       margin-bottom: 12px;
     }
@@ -320,15 +359,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 0.83rem;
-      padding: 5px 0;
+      font-size: 0.85rem;
+      padding: 7px 0;
       border-bottom: 1px solid #eef2f6;
     }
 
     .layer-row label {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       cursor: pointer;
     }
 
@@ -371,6 +410,10 @@
   <header>
     <h1>Waszp – Interaktiv uppdateringskarta</h1>
     <div class="toolbar hidden" id="appToolbar">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" id="tabMapBtn" class="active">Karta</button>
+        <button type="button" id="tabManageBtn">Hantera lager</button>
+      </div>
       <span class="pill" id="progressText">0 / 0 klara</span>
       <div id="filterBar" class="row-actions"></div>
       <button type="button" id="signOutBtn">Logga ut</button>
@@ -425,45 +468,49 @@
           <div class="photo-grid" id="photoGrid"></div>
         </div>
       </div>
-
-      <div class="divider">
-        <h2 class="section-title">Lager i ritningen</h2>
-        <div id="layerList"></div>
-      </div>
-
-      <div class="divider">
-        <h2 class="section-title">Ladda upp ny SVG-del</h2>
-        <form id="uploadForm">
-          <div class="field">
-            <label for="layerName">Namn på lagret</label>
-            <input type="text" id="layerName" placeholder="t.ex. Storskot och block" required />
-          </div>
-          <div class="row-actions">
-            <div class="field" style="flex:1;">
-              <label for="layerCategory">Kategori</label>
-              <select id="layerCategory">
-                <option value="skrov">Skrov / trampolin</option>
-                <option value="linor">Linor / tampar</option>
-                <option value="block">Block</option>
-                <option value="skruvar">Skruvar / beslag</option>
-                <option value="ovrigt">Övrigt</option>
-              </select>
-            </div>
-            <div class="field" style="width:86px;">
-              <label for="layerOrder">Ordning</label>
-              <input type="number" id="layerOrder" value="20" />
-            </div>
-          </div>
-          <div class="field">
-            <label for="svgFile">Plain SVG från Inkscape</label>
-            <input type="file" id="svgFile" accept=".svg,image/svg+xml" required />
-          </div>
-          <button type="submit" class="primary">Spara lager i Supabase</button>
-          <div id="uploadMsg"></div>
-        </form>
-      </div>
     </aside>
   </main>
+
+  <section class="manage-wrap hidden" id="manageView">
+    <div class="card">
+      <h2 class="section-title">Ladda upp ny SVG-del</h2>
+      <p class="muted" style="margin:0 0 12px;">Dolda lager och element (<code>display:none</code> / <code>visibility:hidden</code>) rensas bort automatiskt vid uppladdning.</p>
+      <form id="uploadForm">
+        <div class="field">
+          <label for="layerName">Namn på lagret</label>
+          <input type="text" id="layerName" placeholder="t.ex. Storskot och block" required />
+        </div>
+        <div class="row-actions">
+          <div class="field" style="flex:1;">
+            <label for="layerCategory">Kategori</label>
+            <select id="layerCategory">
+              <option value="skrov">Skrov / trampolin</option>
+              <option value="linor">Linor / tampar</option>
+              <option value="block">Block</option>
+              <option value="skruvar">Skruvar / beslag</option>
+              <option value="ovrigt">Övrigt</option>
+            </select>
+          </div>
+          <div class="field" style="width:92px;">
+            <label for="layerOrder">Ordning</label>
+            <input type="number" id="layerOrder" value="20" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="svgFile">Plain SVG från Inkscape</label>
+          <input type="file" id="svgFile" accept=".svg,image/svg+xml" required />
+        </div>
+        <button type="submit" class="primary">Spara lager i Supabase</button>
+        <div id="uploadMsg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">Lager i ritningen</h2>
+      <p class="muted" style="margin:0 0 10px;">Bocka ur ett lager för att dölja det tillfälligt på kartan, eller ta bort det helt.</p>
+      <div id="layerList"></div>
+    </div>
+  </section>
 
   <script>
     const SUPABASE_URL = ["https:", "", "iivfxkxvwrpwytmixbht.supabase.co"].join("/");
@@ -483,6 +530,7 @@
 
     let db = null;
     let currentUser = null;
+    let activeTab = "map";
     let layers = [];
     let hiddenLayerIds = new Set();
     let statusByKey = new Map();
@@ -495,6 +543,25 @@
       el.className = text ? `notice ${type}` : "";
       el.textContent = text;
     }
+
+    function applyViewVisibility() {
+      const loggedIn = Boolean(currentUser);
+      document.getElementById("authView").classList.toggle("hidden", loggedIn);
+      document.getElementById("appToolbar").classList.toggle("hidden", !loggedIn);
+      document.getElementById("appView").classList.toggle("hidden", !loggedIn || activeTab !== "map");
+      document.getElementById("manageView").classList.toggle("hidden", !loggedIn || activeTab !== "manage");
+      document.getElementById("filterBar").classList.toggle("hidden", !loggedIn || activeTab !== "map");
+      document.getElementById("tabMapBtn").classList.toggle("active", activeTab === "map");
+      document.getElementById("tabManageBtn").classList.toggle("active", activeTab === "manage");
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      applyViewVisibility();
+    }
+
+    document.getElementById("tabMapBtn").addEventListener("click", () => switchTab("map"));
+    document.getElementById("tabManageBtn").addEventListener("click", () => switchTab("manage"));
 
     function normalizeViewBox(vb) {
       if (!vb) return "";
@@ -613,11 +680,8 @@
 
     async function setSessionUI(session) {
       currentUser = session?.user || null;
-      const loggedIn = Boolean(currentUser);
-      document.getElementById("authView").classList.toggle("hidden", loggedIn);
-      document.getElementById("appView").classList.toggle("hidden", !loggedIn);
-      document.getElementById("appToolbar").classList.toggle("hidden", !loggedIn);
-      if (loggedIn) {
+      applyViewVisibility();
+      if (currentUser) {
         await loadAllData();
       }
     }
@@ -778,15 +842,15 @@
         });
         label.appendChild(cb);
         const text = document.createElement("span");
-        text.textContent = `${layer.name} (${CATEGORY_LABELS[layer.category] || layer.category})`;
+        text.textContent = `${layer.name} (${CATEGORY_LABELS[layer.category] || layer.category} · ordning ${layer.sort_order})`;
         label.appendChild(text);
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "danger";
         delBtn.textContent = "Ta bort";
-        delBtn.style.padding = "3px 7px";
-        delBtn.style.fontSize = "0.75rem";
+        delBtn.style.padding = "4px 8px";
+        delBtn.style.fontSize = "0.78rem";
         delBtn.addEventListener("click", async () => {
           const { error } = await db.from("svg_layers").delete().eq("id", layer.id);
           if (error) {
@@ -812,7 +876,7 @@
 
       const filtered = parts.filter((p) => activeFilter === "all" || p.category === activeFilter);
       if (!filtered.length) {
-        list.innerHTML = `<p class="muted" style="margin:0;">Inga namngivna delar i vald kategori. Sätt egna ID:n i Inkscape (t.ex. lina_storskot) och ladda upp SVG-filen.</p>`;
+        list.innerHTML = `<p class="muted" style="margin:0;">Inga namngivna delar i vald kategori. Lägg upp SVG-filer under fliken Hantera lager.</p>`;
         return;
       }
 

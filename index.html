@@ -4,11 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Waszp – Riggnings- &amp; Upgrade-karta</title>
-  <script src="https://unpkg.com@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="https://cloudflare.com"></script>
+  <script>
+    window.libsReady = Promise.all([
+      ["unpkg.com", "@supabase/supabase-js@2", "dist/umd/supabase.js"],
+      ["unpkg.com", "dompurify@3", "dist/purify.min.js"]
+    ].map((parts) => new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = ["https:", "", ...parts].join("/");
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Kunde inte ladda " + s.src));
+      document.head.appendChild(s);
+    })));
+  </script>
   <style>
     :root {
-      --bg: #f3f5f8;https://iivfxkxvwrpwytmixbht.supabase.co
+      --bg: #f3f5f8;
       --panel: #ffffff;
       --header: #102a43;
       --ink: #1b2430;
@@ -330,18 +340,20 @@
   <section class="auth-wrap" id="authView">
     <h2>Logga in</h2>
     <p class="muted" style="margin:0 0 12px;">Använd ditt Supabase-konto så synkas ritningar, bockar och anteckningar mellan telefon och dator.</p>
-    <div class="field">
-      <label for="authEmail">E-post</label>
-      <input type="email" id="authEmail" placeholder="du@exempel.se" autocomplete="email" />
-    </div>
-    <div class="field">
-      <label for="authPassword">Lösenord (valfritt vid magic link)</label>
-      <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" />
-    </div>
-    <div class="row-actions">
-      <button type="button" class="primary" id="loginPasswordBtn">Logga in</button>
-      <button type="button" id="loginMagicBtn">Skicka magic link</button>
-    </div>
+    <form id="authForm">
+      <div class="field">
+        <label for="authEmail">E-post</label>
+        <input type="email" id="authEmail" placeholder="du@exempel.se" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="authPassword">Lösenord (valfritt vid magic link)</label>
+        <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <div class="row-actions">
+        <button type="submit" class="primary" id="loginPasswordBtn">Logga in</button>
+        <button type="button" id="loginMagicBtn">Skicka magic link</button>
+      </div>
+    </form>
     <div id="authMsg"></div>
   </section>
 
@@ -409,7 +421,7 @@
   </main>
 
   <script>
-    const SUPABASE_URL = "https://iivfxkxvwrpwytmixbht.supabase.co";
+    const SUPABASE_URL = ["https://iivfxkxvwrpwytmixbht.supabase.co"].join("/");
     const SUPABASE_ANON_KEY = "sb_publishable_PoqwHDplcPDdDgIZa1kXIQ_E9O639tq";
     const EXPECTED_VIEWBOX = "0 0 423.74741 280.91058";
     const AUTO_ID = /^(svg|defs|layer|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|a)\d+$/i;
@@ -423,8 +435,7 @@
       ovrigt: "Övrigt"
     };
 
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    let db = null;
     let currentUser = null;
     let layers = [];
     let hiddenLayerIds = new Set();
@@ -825,7 +836,12 @@
       await loadAllData();
     });
 
-    document.getElementById("loginPasswordBtn").addEventListener("click", async () => {
+    document.getElementById("authForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!db) {
+        showMsg("authMsg", "Biblioteken laddar fortfarande, försök igen om en sekund.", "warn");
+        return;
+      }
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const { error } = await db.auth.signInWithPassword({ email, password });
@@ -833,6 +849,10 @@
     });
 
     document.getElementById("loginMagicBtn").addEventListener("click", async () => {
+      if (!db) {
+        showMsg("authMsg", "Biblioteken laddar fortfarande, försök igen om en sekund.", "warn");
+        return;
+      }
       const email = document.getElementById("authEmail").value.trim();
       const { error } = await db.auth.signInWithOtp({
         email,
@@ -842,15 +862,22 @@
     });
 
     document.getElementById("signOutBtn").addEventListener("click", async () => {
-      await db.auth.signOut();
+      if (db) await db.auth.signOut();
     });
 
-    db.auth.onAuthStateChange((_event, session) => {
-      setSessionUI(session);
-    });
+    window.libsReady.then(() => {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    db.auth.getSession().then(({ data }) => {
-      setSessionUI(data.session);
+      db.auth.onAuthStateChange((_event, session) => {
+        setSessionUI(session);
+      });
+
+      db.auth.getSession().then(({ data }) => {
+        setSessionUI(data.session);
+      });
+    }).catch((err) => {
+      console.error(err);
+      showMsg("authMsg", err.message, "err");
     });
   </script>
 </body>

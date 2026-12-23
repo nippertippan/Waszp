@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Waszp – Riggnings- &amp; Upgrade-karta</title>
-    <meta name="theme-color" content="#102a43" />
+  <meta name="theme-color" content="#102a43" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <script>
@@ -509,12 +509,40 @@
       });
     }
 
+    function isHiddenInSvg(el, stopAt) {
+      let cur = el;
+      while (cur && cur !== stopAt) {
+        const style = (cur.getAttribute("style") || "").replace(/\s+/g, "").toLowerCase();
+        if (
+          style.includes("display:none") ||
+          style.includes("visibility:hidden") ||
+          cur.getAttribute("display") === "none" ||
+          cur.getAttribute("visibility") === "hidden"
+        ) {
+          return true;
+        }
+        cur = cur.parentElement;
+      }
+      return false;
+    }
+
+    function removeHiddenElements(rootEl) {
+      const toRemove = [];
+      rootEl.querySelectorAll("*").forEach((el) => {
+        if (isHiddenInSvg(el, rootEl)) toRemove.push(el);
+      });
+      toRemove.forEach((el) => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      });
+    }
+
     function extractNamedElements(rootEl) {
       const seen = new Set();
       const items = [];
       rootEl.querySelectorAll("g[id], path[id], circle[id], ellipse[id], rect[id], polyline[id], polygon[id]").forEach((el) => {
         const id = el.getAttribute("id");
         if (!id || AUTO_ID.test(id) || seen.has(id)) return;
+        if (isHiddenInSvg(el, rootEl)) return;
         seen.add(id);
         items.push({ el, svgId: id });
       });
@@ -633,6 +661,7 @@
         const svg = doc.documentElement;
         if (!svg || svg.tagName.toLowerCase() !== "svg") return;
 
+        removeHiddenElements(svg);
         svg.setAttribute("data-layer-id", layer.id);
         svg.removeAttribute("width");
         svg.removeAttribute("height");
@@ -930,6 +959,9 @@
         return;
       }
 
+      removeHiddenElements(root);
+      const cleanedMarkup = new XMLSerializer().serializeToString(root);
+
       const incomingVb = normalizeViewBox(root.getAttribute("viewBox"));
       const expectedVb = normalizeViewBox(EXPECTED_VIEWBOX);
       const vbWarning = incomingVb && incomingVb !== expectedVb
@@ -943,7 +975,7 @@
           name,
           category,
           sort_order: sortOrder,
-          svg_markup: cleanSvg
+          svg_markup: cleanedMarkup
         })
         .select()
         .single();

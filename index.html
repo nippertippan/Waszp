@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waszp – Riggnings- &amp; Upgrade-karta</title>
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --panel: #ffffff;
+      --header: #102a43;
+      --ink: #1b2430;
+      --muted: #5b6775;
+      --line: #d4dce6;
+      --accent: #0b6bcb;
+      --done: #15803d;
+      --done-bg: #dcfce7;
+      --danger: #b91c1c;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    header {
+      background: var(--header);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    button:hover { background: #eef2f6; }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { background: #0958a8; }
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+    button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .hidden { display: none !important; }
+
+    .auth-wrap {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .auth-wrap h2 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      overflow: auto;
+      border: 1px solid #e3e8ef;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+
+    .svg-stage {
+      position: relative;
+      width: 100%;
+      min-width: 320px;
+      aspect-ratio: 423.74741 / 280.91058;
+    }
+
+    .svg-stage svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .svg-stage [data-part-key] {
+      cursor: pointer;
+    }
+
+    .svg-stage [data-part-key],
+    .svg-stage [data-part-key] * {
+      pointer-events: all;
+      transition: stroke 0.14s ease, stroke-width 0.14s ease, filter 0.14s ease;
+    }
+
+    .svg-stage [data-part-key]:hover,
+    .svg-stage [data-part-key]:hover path,
+    .svg-stage [data-part-key]:hover circle,
+    .svg-stage [data-part-key]:hover rect {
+      stroke: var(--accent) !important;
+      stroke-width: 2.2 !important;
+    }
+
+    .svg-stage [data-part-key].is-selected,
+    .svg-stage [data-part-key].is-selected path,
+    .svg-stage [data-part-key].is-selected circle,
+    .svg-stage [data-part-key].is-selected rect {
+      stroke: var(--accent) !important;
+      stroke-width: 2.6 !important;
+      filter: drop-shadow(0 0 2px rgba(11, 107, 203, 0.45));
+    }
+
+    .svg-stage [data-part-key].is-done,
+    .svg-stage [data-part-key].is-done path,
+    .svg-stage [data-part-key].is-done circle,
+    .svg-stage [data-part-key].is-done rect {
+      stroke: var(--done) !important;
+      stroke-width: 2.2 !important;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      font-weight: 650;
+    }
+
+    .part-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .part-item {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 8px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .part-item.selected {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .part-item.done {
+      background: var(--done-bg);
+      border-color: #86efac;
+    }
+
+    .part-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .divider {
+      border-top: 1px solid var(--line);
+      margin: 12px 0;
+      padding-top: 12px;
+    }
+
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.83rem;
+      padding: 5px 0;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .layer-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .notice {
+      font-size: 0.8rem;
+      padding: 7px 9px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .notice.warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .notice.ok {
+      background: var(--done-bg);
+      color: var(--done);
+    }
+
+    .notice.err {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Waszp – Interaktiv uppdateringskarta</h1>
+    <div class="toolbar hidden" id="appToolbar">
+      <span class="pill" id="progressText">0 / 0 klara</span>
+      <div id="filterBar" class="row-actions"></div>
+      <button type="button" id="signOutBtn">Logga ut</button>
+    </div>
+  </header>
+
+  <section class="auth-wrap" id="authView">
+    <h2>Logga in</h2>
+    <p class="muted" style="margin:0 0 12px;">Använd ditt Supabase-konto så synkas ritningar, bockar och anteckningar mellan telefon och dator.</p>
+    <div class="field">
+      <label for="authEmail">E-post</label>
+      <input type="email" id="authEmail" placeholder="du@exempel.se" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label for="authPassword">Lösenord (valfritt vid magic link)</label>
+      <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <div class="row-actions">
+      <button type="button" class="primary" id="loginPasswordBtn">Logga in</button>
+      <button type="button" id="loginMagicBtn">Skicka magic link</button>
+    </div>
+    <div id="authMsg"></div>
+  </section>
+
+  <main class="hidden" id="appView">
+    <section class="card">
+      <div class="stage-wrap">
+        <div class="svg-stage" id="svgStage"></div>
+      </div>
+      <p class="muted" style="margin:8px 0 0;">Tryck på en del för att välja och skriva anteckning. Dubbelklicka på en del i ritningen för att växla klar/ej klar.</p>
+    </section>
+
+    <aside class="card">
+      <h2 class="section-title">Delar</h2>
+      <div class="part-list" id="partList"></div>
+
+      <div class="divider">
+        <h2 class="section-title" id="detailTitle">Välj en del</h2>
+        <div class="muted" id="detailMeta"></div>
+        <div class="field" style="margin-top:8px;">
+          <textarea id="noteInput" rows="3" placeholder="Anteckning (dimension på lina, blockmodell, bult/Loctite)..."></textarea>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="primary" id="toggleDoneBtn">Markera som klar</button>
+          <span class="muted" id="saveHint"></span>
+        </div>
+      </div>
+
+      <div class="divider">
+        <h2 class="section-title">Lager i ritningen</h2>
+        <div id="layerList"></div>
+      </div>
+
+      <div class="divider">
+        <h2 class="section-title">Ladda upp ny SVG-del</h2>
+        <form id="uploadForm">
+          <div class="field">
+            <label for="layerName">Namn på lagret</label>
+            <input type="text" id="layerName" placeholder="t.ex. Storskot och block" required />
+          </div>
+          <div class="row-actions">
+            <div class="field" style="flex:1;">
+              <label for="layerCategory">Kategori</label>
+              <select id="layerCategory">
+                <option value="skrov">Skrov / trampolin</option>
+                <option value="linor">Linor / tampar</option>
+                <option value="block">Block</option>
+                <option value="skruvar">Skruvar / beslag</option>
+                <option value="ovrigt">Övrigt</option>
+              </select>
+            </div>
+            <div class="field" style="width:86px;">
+              <label for="layerOrder">Ordning</label>
+              <input type="number" id="layerOrder" value="20" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="svgFile">Plain SVG från Inkscape</label>
+            <input type="file" id="svgFile" accept=".svg,image/svg+xml" required />
+          </div>
+          <button type="submit" class="primary">Spara lager i Supabase</button>
+          <div id="uploadMsg"></div>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "DIN_PUBLIKA_ANON_KEY";
+    const EXPECTED_VIEWBOX = "0 0 423.74741 280.91058";
+    const AUTO_ID = /^(svg|defs|layer|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|a)\d+$/i;
+
+    const CATEGORY_LABELS = {
+      all: "Alla",
+      skrov: "Skrov",
+      linor: "Linor",
+      block: "Block",
+      skruvar: "Skruvar",
+      ovrigt: "Övrigt"
+    };
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let layers = [];
+    let hiddenLayerIds = new Set();
+    let statusByKey = new Map();
+    let activeFilter = "all";
+    let selectedKey = null;
+    let noteTimer = null;
+
+    function showMsg(targetId, text, type = "ok") {
+      const el = document.getElementById(targetId);
+      el.className = text ? `notice ${type}` : "";
+      el.textContent = text;
+    }
+
+    function normalizeViewBox(vb) {
+      if (!vb) return "";
+      return vb.trim().split(/[\s,]+/).map((n) => Number(n).toFixed(2)).join(" ");
+    }
+
+    function sanitizeSvg(raw) {
+      return DOMPurify.sanitize(raw, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+        ADD_TAGS: ["svg", "g", "path", "circle", "ellipse", "rect", "line", "polyline", "polygon", "defs", "text", "tspan", "a"],
+        ADD_ATTR: ["viewBox", "width", "height", "d", "transform", "style", "fill", "stroke", "stroke-width", "cx", "cy", "r", "rx", "ry", "x", "y", "x1", "y1", "x2", "y2", "points", "id", "xmlns", "xml:space", "version"]
+      });
+    }
+
+    function extractNamedElements(rootEl) {
+      const seen = new Set();
+      const items = [];
+      rootEl.querySelectorAll("g[id], path[id], circle[id], ellipse[id], rect[id], polyline[id], polygon[id]").forEach((el) => {
+        const id = el.getAttribute("id");
+        if (!id || AUTO_ID.test(id) || seen.has(id)) return;
+        seen.add(id);
+        items.push({ el, svgId: id });
+      });
+      return items;
+    }
+
+    function makePartKey(layerId, svgId) {
+      return `${layerId}:${svgId}`;
+    }
+
+    function formatLabel(svgId) {
+      return svgId.replace(/[_-]+/g, " ").trim();
+    }
+
+    async function setSessionUI(session) {
+      currentUser = session?.user || null;
+      const loggedIn = Boolean(currentUser);
+      document.getElementById("authView").classList.toggle("hidden", loggedIn);
+      document.getElementById("appView").classList.toggle("hidden", !loggedIn);
+      document.getElementById("appToolbar").classList.toggle("hidden", !loggedIn);
+      if (loggedIn) {
+        await loadAllData();
+      }
+    }
+
+    async function loadAllData() {
+      const [layersRes, statusRes] = await Promise.all([
+        db.from("svg_layers").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: true }),
+        db.from("part_status").select("*")
+      ]);
+
+      if (layersRes.error) {
+        showMsg("uploadMsg", `Kunde inte hämta lager: ${layersRes.error.message}`, "err");
+        return;
+      }
+
+      layers = layersRes.data || [];
+      statusByKey = new Map();
+      (statusRes.data || []).forEach((row) => {
+        statusByKey.set(row.part_key, row);
+      });
+
+      renderStage();
+      ensureValidSelection();
+      renderFilters();
+      renderLayerList();
+      renderPartList();
+      renderDetail();
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("svgStage");
+      stage.innerHTML = "";
+
+      layers.forEach((layer) => {
+        if (hiddenLayerIds.has(layer.id)) return;
+        const clean = sanitizeSvg(layer.svg_markup);
+        const doc = new DOMParser().parseFromString(clean, "image/svg+xml");
+        const svg = doc.documentElement;
+        if (!svg || svg.tagName.toLowerCase() !== "svg") return;
+
+        svg.setAttribute("data-layer-id", layer.id);
+        svg.removeAttribute("width");
+        svg.removeAttribute("height");
+        if (!svg.getAttribute("viewBox")) {
+          svg.setAttribute("viewBox", EXPECTED_VIEWBOX);
+        }
+
+        const named = extractNamedElements(svg);
+        named.forEach(({ el, svgId }) => {
+          const partKey = makePartKey(layer.id, svgId);
+          el.setAttribute("data-part-key", partKey);
+          el.setAttribute("data-category", layer.category);
+
+          if (!statusByKey.has(partKey)) {
+            statusByKey.set(partKey, {
+              part_key: partKey,
+              label: formatLabel(svgId),
+              category: layer.category,
+              done: false,
+              note: ""
+            });
+          }
+
+          el.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectedKey = partKey;
+            syncSvgClasses();
+            renderPartList();
+            renderDetail();
+          });
+
+          el.addEventListener("dblclick", async (ev) => {
+            ev.stopPropagation();
+            selectedKey = partKey;
+            await toggleDone(partKey);
+          });
+        });
+
+        stage.appendChild(document.importNode(svg, true));
+      });
+
+      syncSvgClasses();
+    }
+
+    function allParts() {
+      return Array.from(statusByKey.values()).filter((p) => {
+        const layerId = p.part_key.split(":")[0];
+        return layers.some((l) => l.id === layerId);
+      });
+    }
+
+    function ensureValidSelection() {
+      const parts = allParts();
+      if (!selectedKey || !parts.some((p) => p.part_key === selectedKey)) {
+        selectedKey = parts[0]?.part_key || null;
+      }
+    }
+
+    function syncSvgClasses() {
+      document.querySelectorAll("[data-part-key]").forEach((el) => {
+        const key = el.getAttribute("data-part-key");
+        const cat = el.getAttribute("data-category");
+        const info = statusByKey.get(key);
+        const visible = activeFilter === "all" || cat === activeFilter;
+
+        el.style.opacity = visible ? "1" : "0.16";
+        el.classList.toggle("is-selected", key === selectedKey);
+        el.classList.toggle("is-done", Boolean(info?.done));
+      });
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById("filterBar");
+      bar.innerHTML = "";
+      const used = new Set(["all"]);
+      allParts().forEach((p) => used.add(p.category));
+
+      used.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = CATEGORY_LABELS[cat] || cat;
+        btn.classList.toggle("active", activeFilter === cat);
+        btn.addEventListener("click", () => {
+          activeFilter = cat;
+          renderFilters();
+          syncSvgClasses();
+          renderPartList();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderLayerList() {
+      const box = document.getElementById("layerList");
+      box.innerHTML = "";
+      if (!layers.length) {
+        box.innerHTML = `<p class="muted" style="margin:0;">Inga uppladdade lager än.</p>`;
+        return;
+      }
+
+      layers.forEach((layer) => {
+        const row = document.createElement("div");
+        row.className = "layer-row";
+
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !hiddenLayerIds.has(layer.id);
+        cb.addEventListener("change", () => {
+          if (cb.checked) hiddenLayerIds.delete(layer.id);
+          else hiddenLayerIds.add(layer.id);
+          renderStage();
+        });
+        label.appendChild(cb);
+        const text = document.createElement("span");
+        text.textContent = `${layer.name} (${CATEGORY_LABELS[layer.category] || layer.category})`;
+        label.appendChild(text);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger";
+        delBtn.textContent = "Ta bort";
+        delBtn.style.padding = "3px 7px";
+        delBtn.style.fontSize = "0.75rem";
+        delBtn.addEventListener("click", async () => {
+          const { error } = await db.from("svg_layers").delete().eq("id", layer.id);
+          if (error) {
+            showMsg("uploadMsg", error.message, "err");
+            return;
+          }
+          await loadAllData();
+        });
+
+        row.appendChild(label);
+        row.appendChild(delBtn);
+        box.appendChild(row);
+      });
+    }
+
+    function renderPartList() {
+      const list = document.getElementById("partList");
+      list.innerHTML = "";
+
+      const parts = allParts();
+      const doneTotal = parts.filter((p) => p.done).length;
+      document.getElementById("progressText").textContent = `${doneTotal} / ${parts.length} klara`;
+
+      const filtered = parts.filter((p) => activeFilter === "all" || p.category === activeFilter);
+      if (!filtered.length) {
+        list.innerHTML = `<p class="muted" style="margin:0;">Inga namngivna delar i vald kategori. Sätt egna ID:n i Inkscape (t.ex. lina_storskot) och ladda upp SVG-filen.</p>`;
+        return;
+      }
+
+      filtered.forEach((part) => {
+        const item = document.createElement("div");
+        item.className = "part-item" + (part.part_key === selectedKey ? " selected" : "") + (part.done ? " done" : "");
+
+        const meta = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = part.label;
+        const sub = document.createElement("small");
+        sub.textContent = `${CATEGORY_LABELS[part.category] || part.category} · ${part.part_key.split(":")[1]}`;
+        meta.appendChild(title);
+        meta.appendChild(sub);
+
+        const badge = document.createElement("span");
+        badge.textContent = part.done ? "Klar" : "Ej klar";
+
+        item.appendChild(meta);
+        item.appendChild(badge);
+        item.addEventListener("click", () => {
+          selectedKey = part.part_key;
+          syncSvgClasses();
+          renderPartList();
+          renderDetail();
+        });
+        list.appendChild(item);
+      });
+    }
+
+    function renderDetail() {
+      const title = document.getElementById("detailTitle");
+      const meta = document.getElementById("detailMeta");
+      const note = document.getElementById("noteInput");
+      const btn = document.getElementById("toggleDoneBtn");
+
+      const part = selectedKey ? statusByKey.get(selectedKey) : null;
+      if (!part) {
+        title.textContent = "Välj en del";
+        meta.textContent = "";
+        note.value = "";
+        note.disabled = true;
+        btn.disabled = true;
+        btn.textContent = "Markera som klar";
+        return;
+      }
+
+      title.textContent = part.label;
+      meta.textContent = `Kategori: ${CATEGORY_LABELS[part.category] || part.category} · SVG-ID: ${part.part_key.split(":")[1]}`;
+      note.disabled = false;
+      note.value = part.note || "";
+      btn.disabled = false;
+      btn.textContent = part.done ? "Ångra klarmarkering" : "Markera som klar";
+    }
+
+    async function upsertPartStatus(part) {
+      const hint = document.getElementById("saveHint");
+      hint.textContent = "Sparar...";
+      const payload = {
+        user_id: currentUser.id,
+        part_key: part.part_key,
+        label: part.label,
+        category: part.category,
+        done: Boolean(part.done),
+        note: part.note || "",
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await db.from("part_status").upsert(payload, { onConflict: "user_id,part_key" });
+      hint.textContent = error ? `Fel: ${error.message}` : "Sparat";
+    }
+
+    async function toggleDone(partKey) {
+      const part = statusByKey.get(partKey);
+      if (!part) return;
+      part.done = !part.done;
+      syncSvgClasses();
+      renderPartList();
+      renderDetail();
+      await upsertPartStatus(part);
+    }
+
+    document.getElementById("toggleDoneBtn").addEventListener("click", async () => {
+      if (selectedKey) await toggleDone(selectedKey);
+    });
+
+    document.getElementById("noteInput").addEventListener("input", (ev) => {
+      if (!selectedKey) return;
+      const part = statusByKey.get(selectedKey);
+      if (!part) return;
+      part.note = ev.target.value;
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => upsertPartStatus(part), 350);
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const name = document.getElementById("layerName").value.trim();
+      const category = document.getElementById("layerCategory").value;
+      const sortOrder = Number(document.getElementById("layerOrder").value) || 20;
+      const file = document.getElementById("svgFile").files[0];
+      if (!file) return;
+
+      const rawText = await file.text();
+      const cleanSvg = sanitizeSvg(rawText);
+      const doc = new DOMParser().parseFromString(cleanSvg, "image/svg+xml");
+      const root = doc.documentElement;
+      if (!root || root.tagName.toLowerCase() !== "svg") {
+        showMsg("uploadMsg", "Filen verkar inte vara en giltig SVG.", "err");
+        return;
+      }
+
+      const incomingVb = normalizeViewBox(root.getAttribute("viewBox"));
+      const expectedVb = normalizeViewBox(EXPECTED_VIEWBOX);
+      const vbWarning = incomingVb && incomingVb !== expectedVb
+        ? ` OBS: viewBox (${root.getAttribute("viewBox")}) skiljer sig från mallen (${EXPECTED_VIEWBOX}).`
+        : "";
+
+      const { data: inserted, error } = await db
+        .from("svg_layers")
+        .insert({
+          user_id: currentUser.id,
+          name,
+          category,
+          sort_order: sortOrder,
+          svg_markup: cleanSvg
+        })
+        .select()
+        .single();
+
+      if (error) {
+        showMsg("uploadMsg", `Uppladdning misslyckades: ${error.message}`, "err");
+        return;
+      }
+
+      const named = extractNamedElements(root);
+      if (named.length) {
+        const rows = named.map(({ svgId }) => ({
+          user_id: currentUser.id,
+          part_key: makePartKey(inserted.id, svgId),
+          label: formatLabel(svgId),
+          category,
+          done: false,
+          note: ""
+        }));
+        await db.from("part_status").upsert(rows, { onConflict: "user_id,part_key" });
+      }
+
+      ev.target.reset();
+      showMsg(
+        "uploadMsg",
+        `Sparade "${name}" med ${named.length} klickbara delar.${vbWarning}`,
+        vbWarning ? "warn" : "ok"
+      );
+      await loadAllData();
+    });
+
+    document.getElementById("loginPasswordBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      showMsg("authMsg", error ? error.message : "Inloggad.", error ? "err" : "ok");
+    });
+
+    document.getElementById("loginMagicBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const { error } = await db.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      showMsg("authMsg", error ? error.message : "Kolla mejlen efter inloggningslänken.", error ? "err" : "ok");
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", async () => {
+      await db.auth.signOut();
+    });
+
+    db.auth.onAuthStateChange((_event, session) => {
+      setSessionUI(session);
+    });
+
+    db.auth.getSession().then(({ data }) => {
+      setSessionUI(data.session);
+    });
+  </script>
+</body>
+</html>
